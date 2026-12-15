@@ -52,6 +52,26 @@ test("health, headers and CORS", async () => {
     .set("Origin", "https://invalid.example")
     .expect(403);
 });
+test("only an HTTP(S) frontend origin is accepted", async () => {
+  const original = process.env.CLIENT_URL;
+  try {
+    for (const invalid of [
+      "file:///",
+      "https://example.org/path",
+      "https://user@example.org",
+    ]) {
+      process.env.CLIENT_URL = invalid;
+      assert.throws(() => createApp(), /CLIENT_URL/);
+    }
+  } finally {
+    process.env.CLIENT_URL = original;
+  }
+  await api
+    .get("/api/health")
+    .set("Origin", original)
+    .expect("Access-Control-Allow-Origin", original)
+    .expect(200);
+});
 test("register, hash password and normalize email", async () => {
   const {
     body: { data },
@@ -62,6 +82,7 @@ test("register, hash password and normalize email", async () => {
     (await User.findById(data.user._id).select("+password")).password,
     /^\$2/,
   );
+  assert.ok(data.token, "The client requires a bearer token in data.token");
   token = data.token;
 });
 test("case-insensitive duplicate", async () => {
@@ -77,6 +98,7 @@ test("login and profile exclude password", async () => {
     .post("/api/auth/login")
     .send({ email: user.email, password: user.password })
     .expect(200);
+  assert.ok(data.token, "The client requires a bearer token in data.token");
   token = data.token;
   assert.ok(!data.user.password);
   const profile = await call("get", "/auth/me").expect(200);

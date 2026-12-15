@@ -23,7 +23,11 @@ try {
   await connectDB(MONGO_URI);
   const server = createApp().listen(Number(PORT), (err) => {
     if (err) {
-      console.error("Cannot listen on configured port");
+      console.error(
+        err.code === "EADDRINUSE"
+          ? `Port ${PORT} is already in use. Stop the other server before restarting DevTrack.`
+          : `Cannot listen on port ${PORT} (${err.code}).`,
+      );
       process.exitCode = 1;
       mongoose.disconnect();
       return;
