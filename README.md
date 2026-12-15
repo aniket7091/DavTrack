@@ -48,6 +48,7 @@ devtrack/
 │   └── .env.example, package.json, package-lock.json
 └── docs/
     ├── architecture.md, api.md, testing.md, code0-usage.md
+    ├── code0-evidence/           CodeZero prompts, reviews and debugging screenshots
     └── screenshots/
 ```
 
@@ -126,7 +127,7 @@ CI=true npm test --prefix client -- --watchAll=false --runInBand
 npm run build --prefix client
 ```
 
-The December 15, 2026 run passed 19 API tests and 7 UI tests. The production build compiled successfully. See [test isolation, results and manual checklist](docs/testing.md) and [API testing](docs/api.md).
+The December 15, 2026 run passed 20 API tests and 11 UI tests. The production build compiled successfully. See [test isolation, results and manual checklist](docs/testing.md) and [API testing](docs/api.md).
 
 ## Screenshots
 
@@ -139,11 +140,11 @@ These captures show a local QA account populated through the UI. New users see t
 ## Security and known limitations
 
 - Each query uses the authenticated owner. A missing or foreign issue returns 404. Passwords are hashed with bcrypt cost 12. Validation rejects unknown write fields and unsafe query shapes.
-- Tokens live in sessionStorage and are cleared on sign-out or API rejection. Same-origin injected JavaScript could read them. A copied token remains valid until expiry. Use HTTPS, a restrictive frontend content security policy and short lifetimes for deployment.
+- Tokens live in sessionStorage and are cleared on sign-out or a matching HTTP 401 response. Same-origin injected JavaScript could read them. A copied token remains valid until expiry. Use HTTPS, a restrictive frontend content security policy and short lifetimes for deployment.
 - The authentication limit is per process. Deployments with multiple nodes need a shared limiter and carefully configured proxy trust.
 - There is no shared team queue, assignment, password recovery or audit trail. Literal substring search and computed priority sorting suit smaller queues. Future improvements include indexed search, team roles and session revocation.
 - The retained CRA toolchain has unresolved npm advisories. See [testing notes](docs/testing.md) before deployment.
 
 ## AI-assisted development and submission
 
-Codex assisted with implementation, tests and browser verification. A live edit exposed stale issue details after a successful save. Separating the edit route's component identity fixed it, and a regression test now checks the immediate result. The [Code0 record](docs/code0-usage.md) distinguishes pending work from verified interactions. Personal developer verification is pending. Follow the [submission checklist](docs/testing.md#github-submission) before publishing.
+Codex assisted with implementation, tests and browser verification. A live edit exposed stale issue details after a successful save. Separating the edit route's component identity fixed it, and a regression test now checks the immediate result. The [Code0 development record](docs/code0-usage.md) links three reviews and ten original screenshots. It covers API security, session recovery and MongoDB query design, including a partial cookie migration that failed integration tests and was deferred. Personal developer verification is pending. Follow the [submission checklist](docs/testing.md#github-submission) before publishing.

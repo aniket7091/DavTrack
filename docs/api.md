@@ -22,7 +22,7 @@ POST /issues requires title (1–160 trimmed characters) and description (1–50
 
 Creation returns 201 with data._id, issueKey, owner ID, issue fields and timestamps. Use the 24-character MongoDB _id in paths. GET /issues/:id returns the record. PATCH /issues/:id accepts a nonempty subset of the same six writable fields. A resolved report has a resolution date until it returns to Open or In Progress. DELETE /issues/:id returns 200 with null data.
 
-GET /issues combines exact type, priority, status and environment filters. The search parameter is a case-insensitive literal substring of title, description or key, up to 100 characters. Use sort=createdAt or priority, order=asc or desc, page=1–100000 and limit=1–100. Defaults are newest first, page 1 and 10 rows. Priority descending means Critical, High, Medium, Low. The data object contains items, page, limit, total and pages.
+GET /issues combines exact type, priority, status and environment filters. The search parameter is a case-insensitive literal substring of title, description or key, up to 100 characters. Use sort=createdAt or priority, order=asc or desc, page=1–100000 and limit=1–100. Defaults are newest first, page 1 and 10 rows. Priority descending means Critical, High, Medium, Low. Within each priority, newer issues appear first in both sort directions. The document ID breaks timestamp ties. The data object contains items, page, limit, total and pages.
 
 GET /stats returns total, open, inProgress, resolved, criticalUnresolved, resolutionRate, byStatus, byPriority and recent. Critical unresolved includes Open and In Progress only.
 
@@ -61,5 +61,9 @@ For a full lifecycle without touching development records, use the isolated serv
 | 404 | Unknown route or issue unavailable to this account |
 | 409 | Duplicate email/key or concurrent save conflict |
 | 413 | Body exceeds 40 KB |
-| 429 | Authentication attempts exceeded |
+| 429 | Request limit exceeded |
 | 500 | Unexpected server error, with internal details withheld |
+
+## Request limits
+
+Each limit uses a 15-minute window per IP and server process. Login and registration share 30 requests. Profile checks allow 100. Issues and statistics share 200. Issue writes are also subject to a 60-request limit. A limit breach returns 429.
