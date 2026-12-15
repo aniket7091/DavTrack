@@ -23,14 +23,17 @@ api.interceptors.response.use(
       sessionStorage.removeItem(tokenKey);
       window.dispatchEvent(new Event("session-expired"));
     }
+    // Normalize to a plain Error with the server's message so every
+    // consumer can keep using err.message, but preserve `response` so
+    // callers (Auth.js) can still distinguish 401 from network/5xx.
     const data = response?.data;
-    return Promise.reject(
-      new Error(
-        data?.errors?.[0]?.message ||
-          data?.message ||
-          "Cannot reach DevTrack. Check your connection and try again.",
-      ),
+    const normalized = new Error(
+      data?.errors?.[0]?.message ||
+        data?.message ||
+        "Cannot reach DevTrack. Check your connection and try again.",
     );
+    normalized.response = response;
+    return Promise.reject(normalized);
   },
 );
 export const auth = {

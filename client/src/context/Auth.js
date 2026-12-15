@@ -20,8 +20,14 @@ export function AuthProvider({ children }) {
           if (active) setUser(profile);
         })
         .catch((error) => {
-          if (active && sessionStorage.getItem(tokenKey)) {
-            sessionStorage.removeItem(tokenKey);
+          if (!active) return;
+          // The interceptor already clears the token and fires
+          // "session-expired" on a real 401 for the current token.
+          // Anything else here (network failure, 5xx, timeout) is
+          // transient: keep the token so a refresh keeps the session,
+          // and surface the interceptor's message. A genuine expiry
+          // arrives via the session-expired listener above.
+          if (error?.response?.status !== 401) {
             setMessage(error.message);
           }
         })
